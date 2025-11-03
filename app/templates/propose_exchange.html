@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+
+{% block title %}Запропонувати обмін - EcoSwap{% endblock %}
+
+{% block content %}
+<div class="exchange-proposal">
+    <h2>Запропонувати обмін</h2>
+    
+    <div class="exchange-items">
+        <div class="target-item">
+            <h3>Річ, яку ви хочете:</h3>
+            <div class="item-preview">
+                <img src="{{ url_for('static', filename='uploads/' + item.photo) }}" alt="{{ item.title }}">
+                <div>
+                    <h4>{{ item.title }}</h4>
+                    <p>📦 {{ item.category }}</p>
+                    <p>✨ {{ item.condition }}</p>
+                    <p>👤 {{ item.owner.username }}</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="exchange-arrow">⇄</div>
+        
+        <div class="your-item">
+            <h3>Виберіть, що пропонуєте натомість:</h3>
+            <form method="POST">
+                {{ form.hidden_tag() }}
+                
+                <div class="form-group">
+                    {{ form.sender_item_id.label }}
+                    {{ form.sender_item_id(class="form-control") }}
+                    {% if form.sender_item_id.errors %}
+                        <span class="error">{{ form.sender_item_id.errors[0] }}</span>
+                    {% endif %}
+                </div>
+                
+                <div class="form-group">
+                    {{ form.message.label }}
+                    {{ form.message(class="form-control", rows="4", placeholder="Наприклад: Привіт! Хочу обмінятися з тобою...") }}
+                    {% if form.message.errors %}
+                        <span class="error">{{ form.message.errors[0] }}</span>
+                    {% endif %}
+                </div>
+                
+                <div class="form-group">
+                    {{ form.submit(class="btn btn-primary") }}
+                    <a href="{{ url_for('item_detail', item_id=item.id) }}" class="btn btn-secondary">Скасувати</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

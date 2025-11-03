@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+
+{% block title %}Мої обміни - EcoSwap{% endblock %}
+
+{% block content %}
+<h1>Мої обміни</h1>
+
+<div class="exchanges-container">
+    <div class="received-exchanges">
+        <h2>Отримані пропозиції ({{ received|length }})</h2>
+        
+        {% if received %}
+            {% for exchange in received %}
+            <div class="exchange-card {% if exchange.status != 'pending' %}exchange-{{ exchange.status }}{% endif %}">
+                <div class="exchange-header">
+                    <span class="badge badge-{{ exchange.status }}">
+                        {% if exchange.status == 'pending' %}Очікує{% elif exchange.status == 'accepted' %}Прийнято{% else %}Відхилено{% endif %}
+                    </span>
+                    <span class="exchange-date">{{ exchange.created_at.strftime('%d.%m.%Y %H:%M') }}</span>
+                </div>
+                
+                <div class="exchange-body">
+                    <div class="exchange-user">
+                        <strong>👤 Від:</strong> {{ exchange.sender.username }}
+                    </div>
+                    
+                    <div class="exchange-items-display">
+                        <div class="exchange-item">
+                            <img src="{{ url_for('static', filename='uploads/' + exchange.sender_item.photo) }}" alt="{{ exchange.sender_item.title }}">
+                            <p><strong>Пропонує:</strong> {{ exchange.sender_item.title }}</p>
+                        </div>
+                        
+                        <div class="exchange-arrow">⇄</div>
+                        
+                        <div class="exchange-item">
+                            <img src="{{ url_for('static', filename='uploads/' + exchange.receiver_item.photo) }}" alt="{{ exchange.receiver_item.title }}">
+                            <p><strong>За вашу:</strong> {{ exchange.receiver_item.title }}</p>
+                        </div>
+                    </div>
+                    
+                    {% if exchange.message %}
+                    <div class="exchange-message">
+                        <strong>💬 Повідомлення:</strong>
+                        <p>{{ exchange.message }}</p>
+                    </div>
+                    {% endif %}
+                    
+                    {% if exchange.status == 'pending' %}
+                    <div class="exchange-actions">
+                        <form method="POST" action="{{ url_for('accept_exchange', exchange_id=exchange.id) }}" style="display: inline;">
+                            <button type="submit" class="btn btn-success">✅ Прийняти</button>
+                        </form>
+                        <form method="POST" action="{{ url_for('reject_exchange', exchange_id=exchange.id) }}" style="display: inline;">
+                            <button type="submit" class="btn btn-danger">❌ Відхилити</button>
+                        </form>
+                    </div>
+                    {% elif exchange.status == 'accepted' %}
+                    <div class="exchange-contact">
+                        <p>✉️ <strong>Email для зв'язку:</strong> {{ exchange.sender.email }}</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <p class="no-exchanges">Поки немає пропозицій обміну</p>
+        {% endif %}
+    </div>
+    
+    <div class="sent-exchanges">
+        <h2>Надіслані пропозиції ({{ sent|length }})</h2>
+        
+        {% if sent %}
+            {% for exchange in sent %}
+            <div class="exchange-card {% if exchange.status != 'pending' %}exchange-{{ exchange.status }}{% endif %}">
+                <div class="exchange-header">
+                    <span class="badge badge-{{ exchange.status }}">
+                        {% if exchange.status == 'pending' %}Очікує{% elif exchange.status == 'accepted' %}Прийнято{% else %}Відхилено{% endif %}
+                    </span>
+                    <span class="exchange-date">{{ exchange.created_at.strftime('%d.%m.%Y %H:%M') }}</span>
+                </div>
+                
+                <div class="exchange-body">
+                    <div class="exchange-user">
+                        <strong>👤 Кому:</strong> {{ exchange.receiver.username }}
+                    </div>
+                    
+                    <div class="exchange-items-display">
+                        <div class="exchange-item">
+                            <img src="{{ url_for('static', filename='uploads/' + exchange.sender_item.photo) }}" alt="{{ exchange.sender_item.title }}">
+                            <p><strong>Ви пропонуєте:</strong> {{ exchange.sender_item.title }}</p>
+                        </div>
+                        
+                        <div class="exchange-arrow">⇄</div>
+                        
+                        <div class="exchange-item">
+                            <img src="{{ url_for('static', filename='uploads/' + exchange.receiver_item.photo) }}" alt="{{ exchange.receiver_item.title }}">
+                            <p><strong>За:</strong> {{ exchange.receiver_item.title }}</p>
+                        </div>
+                    </div>
+                    
+                    {% if exchange.message %}
+                    <div class="exchange-message">
+                        <strong>💬 Ваше повідомлення:</strong>
+                        <p>{{ exchange.message }}</p>
+                    </div>
+                    {% endif %}
+                    
+                    {% if exchange.status == 'pending' %}
+                    <div class="exchange-actions">
+                        <form method="POST" action="{{ url_for('cancel_exchange', exchange_id=exchange.id) }}" style="display: inline;">
+                            <button type="submit" class="btn btn-secondary">🗑️ Скасувати</button>
+                        </form>
+                    </div>
+                    {% elif exchange.status == 'accepted' %}
+                    <div class="exchange-contact">
+                        <p>✉️ <strong>Email для зв'язку:</strong> {{ exchange.receiver.email }}</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <p class="no-exchanges">Ви ще не надсилали пропозицій обміну</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

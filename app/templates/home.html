@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="hero">
+    <h1>Обмінюйся речами — бережи планету! 🌍</h1>
+    <p>Дай друге життя своїм речам та знайди те, що потрібно тобі</p>
+</div>
+
+<div class="search-section">
+    <form method="GET" action="{{ url_for('home') }}" class="search-form">
+        <input type="text" name="search" placeholder="Пошук речей..." value="{{ search }}">
+        <select name="category">
+            <option value="">Всі категорії</option>
+            <option value="одяг" {% if category == 'одяг' %}selected{% endif %}>Одяг</option>
+            <option value="книги" {% if category == 'книги' %}selected{% endif %}>Книги</option>
+            <option value="техніка" {% if category == 'техніка' %}selected{% endif %}>Техніка</option>
+            <option value="інше" {% if category == 'інше' %}selected{% endif %}>Інше</option>
+        </select>
+        <button type="submit">Шукати</button>
+    </form>
+</div>
+
+<div class="items-grid">
+    {% if items %}
+        {% for item in items %}
+        <div class="item-card">
+            <img src="{{ url_for('static', filename='uploads/' + item.photo) }}" alt="{{ item.title }}">
+            <div class="item-info">
+                <h3>{{ item.title }}</h3>
+                <p class="category">📦 {{ item.category }}</p>
+                <p class="condition">✨ Стан: {{ item.condition }}</p>
+                <p class="owner">👤 {{ item.owner.username }}</p>
+                <a href="{{ url_for('item_detail', item_id=item.id) }}" class="btn">Детальніше</a>
+            </div>
+        </div>
+        {% endfor %}
+    {% else %}
+        <p class="no-items">Поки що немає доступних речей. Будьте першим, хто додасть!</p>
+    {% endif %}
+</div>
+{% endblock %}

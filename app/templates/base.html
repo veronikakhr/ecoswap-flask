@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}EcoSwap{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <a href="{{ url_for('home') }}" class="logo">🌱 EcoSwap</a>
+            <ul class="nav-links">
+                <li><a href="{{ url_for('home') }}">Головна</a></li>
+                {% if current_user.is_authenticated %}
+                    <li><a href="{{ url_for('add_item') }}">Додати річ</a></li>
+                    <li><a href="{{ url_for('my_items') }}">Мої речі</a></li>
+                    <li><a href="{{ url_for('exchanges') }}">Обміни</a></li>
+                    <li><a href="{{ url_for('logout') }}">Вийти ({{ current_user.username }})</a></li>
+                {% else %}
+                    <li><a href="{{ url_for('login') }}">Увійти</a></li>
+                    <li><a href="{{ url_for('register') }}">Реєстрація</a></li>
+                {% endif %}
+                <li><button id="theme-toggle" class="theme-btn">🌙</button></li>
+            </ul>
+        </div>
+    </nav>
+
+    <main class="container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2025 EcoSwap. Дайте друге життя речам! 🌍</p>
+        </div>
+    </footer>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

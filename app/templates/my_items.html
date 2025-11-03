@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+
+{% block title %}Мої речі - EcoSwap{% endblock %}
+
+{% block content %}
+<div class="my-items-header">
+    <h1>Мої речі</h1>
+    <a href="{{ url_for('add_item') }}" class="btn btn-primary">➕ Додати нову річ</a>
+</div>
+
+<div class="items-grid">
+    {% if items %}
+        {% for item in items %}
+        <div class="item-card {% if item.status == 'обміняна' %}item-exchanged{% endif %}">
+            <img src="{{ url_for('static', filename='uploads/' + item.photo) }}" alt="{{ item.title }}">
+            <div class="item-info">
+                <h3>{{ item.title }}</h3>
+                <p class="category">📦 {{ item.category }}</p>
+                <p class="condition">✨ Стан: {{ item.condition }}</p>
+                <p class="status">
+                    <span class="badge {% if item.status == 'активна' %}badge-active{% else %}badge-exchanged{% endif %}">
+                        {{ item.status }}
+                    </span>
+                </p>
+                <div class="item-actions">
+                    <a href="{{ url_for('item_detail', item_id=item.id) }}" class="btn btn-sm">Переглянути</a>
+                    <a href="{{ url_for('edit_item', item_id=item.id) }}" class="btn btn-sm btn-primary">Редагувати</a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    {% else %}
+        <p class="no-items">У вас поки немає доданих речей. <a href="{{ url_for('add_item') }}">Додайте першу!</a></p>
+    {% endif %}
+</div>
+{% endblock %}

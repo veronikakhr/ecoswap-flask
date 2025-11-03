@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+
+{% block title %}{{ item.title }} - EcoSwap{% endblock %}
+
+{% block content %}
+<div class="item-detail">
+    <div class="item-image">
+        <img src="{{ url_for('static', filename='uploads/' + item.photo) }}" alt="{{ item.title }}">
+    </div>
+    
+    <div class="item-details">
+        <h1>{{ item.title }}</h1>
+        
+        <div class="item-meta">
+            <span class="badge">📦 {{ item.category }}</span>
+            <span class="badge">✨ {{ item.condition }}</span>
+            <span class="badge {% if item.status == 'активна' %}badge-active{% else %}badge-exchanged{% endif %}">
+                {{ item.status }}
+            </span>
+        </div>
+        
+        <div class="item-description">
+            <h3>Опис:</h3>
+            <p>{{ item.description }}</p>
+        </div>
+        
+        <div class="item-owner">
+            <p><strong>👤 Власник:</strong> {{ item.owner.username }}</p>
+            <p><strong>📅 Додано:</strong> {{ item.created_at.strftime('%d.%m.%Y') }}</p>
+        </div>
+        
+        {% if current_user.is_authenticated and current_user.id == item.user_id %}
+        <div class="item-actions">
+            <a href="{{ url_for('edit_item', item_id=item.id) }}" class="btn btn-primary">✏️ Редагувати</a>
+            
+            {% if item.status == 'активна' %}
+            <form method="POST" action="{{ url_for('mark_as_exchanged', item_id=item.id) }}" style="display: inline;">
+                <button type="submit" class="btn btn-success">✅ Позначити як обміняну</button>
+            </form>
+            {% endif %}
+            
+            <form method="POST" action="{{ url_for('delete_item', item_id=item.id) }}" style="display: inline;" onsubmit="return confirm('Ви впевнені, що хочете видалити цю річ?');">
+                <button type="submit" class="btn btn-danger">🗑️ Видалити</button>
+            </form>
+        </div>
+        {% elif current_user.is_authenticated and item.status == 'активна' %}
+        <div class="item-actions">
+            <a href="{{ url_for('propose_exchange', item_id=item.id) }}" class="btn btn-primary">🔄 Запропонувати обмін</a>
+        </div>
+        {% elif not current_user.is_authenticated %}
+        <div class="item-actions">
+            <p class="info-message">💡 <a href="{{ url_for('login') }}">Увійдіть</a>, щоб запропонувати обмін</p>
+        </div>
+        {% endif %}
+        
+        <a href="{{ url_for('home') }}" class="btn btn-secondary">← Назад до списку</a>
+    </div>
+</div>
+{% endblock %}
